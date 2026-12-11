@@ -5,18 +5,17 @@ import com.google.gson.Gson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.natamus.collective.functions.MessageFunctions;
-import com.natamus.collective.functions.StringFunctions;
+import com.serilum.collective.functions.MessageFunctions;
+import com.serilum.collective.functions.StringFunctions;
 import com.serilum.recipecommands.util.Recipes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -32,14 +31,13 @@ import java.util.stream.Collectors;
 public class CommandRecipes {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("recipes")
-			.requires((iCommandSender) -> iCommandSender.getEntity() instanceof ServerPlayer)
 			.executes((command) -> {
 				CommandSourceStack source = command.getSource();
 				
 				sendUsage(source);
 				return 1;
 			})
-			.then(Commands.argument("recipe", ResourceKeyArgument.key(Registries.RECIPE))
+			.then(Commands.argument("recipe", ResourceArgument.resource(Registries.RECIPE))
 			.executes((command) -> {
 				CommandSourceStack source = command.getSource();
 				
@@ -53,14 +51,13 @@ public class CommandRecipes {
 			}))
 		);
 		dispatcher.register(Commands.literal("rec")
-				.requires((iCommandSender) -> iCommandSender.getEntity() instanceof ServerPlayer)
 				.executes((command) -> {
 					CommandSourceStack source = command.getSource();
 					
 					sendUsage(source);
 					return 1;
 				})
-				.then(Commands.argument("recipe", ResourceKeyArgument.key(Registries.RECIPE))
+				.then(Commands.argument("recipe", ResourceArgument.resource(Registries.RECIPE))
 				.executes((command) -> {
 					CommandSourceStack source = command.getSource();
 					
@@ -91,7 +88,7 @@ public class CommandRecipes {
 
 		Registry<Item> itemRegistry = level.registryAccess().lookupOrThrow(Registries.ITEM);
 
-		RecipeHolder<?> recipeHolder = ResourceKeyArgument.getRecipe(command, "recipe");
+		RecipeHolder<?> recipeHolder = ResourceArgument.getLearnableRecipe(command, "recipe");
 		Recipe<?> recipe = recipeHolder.value();
 		String recipeName = recipeHolder.id().toString();
 		if (recipeName.contains(":")) {
